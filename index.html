@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINERAL KOVALEVA | Живая Геометрия</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        
+        body {
+            background-color: #030307;
+            color: #f1f5f9;
+            font-family: 'Space Grotesk', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        /* ИНТЕРАКТИВНЫЙ ПРЕМИУМ КУРСОР */
+        .custom-cursor {
+            width: 8px; height: 8px; background: #d4af37; border-radius: 50%;
+            position: fixed; transform: translate(-50%, -50%); pointer-events: none; z-index: 10000;
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        .custom-cursor-follower {
+            width: 30px; height: 30px; border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 50%;
+            position: fixed; transform: translate(-50%, -50%); pointer-events: none; z-index: 9999;
+            transition: transform 0.08s cubic-bezier(0.25, 1, 0.5, 1), width 0.3s, height 0.3s, border-color 0.3s;
+        }
+        .hovered-state .custom-cursor { width: 4px; height: 4px; background: #fff; }
+        .hovered-state .custom-cursor-follower { width: 50px; height: 50px; border-color: #d4af37; background: rgba(212, 175, 55, 0.02); }
+
+        @media (max-width: 1024px) { .custom-cursor, .custom-cursor-follower { display: none; } }
+
+        /* КВАНТОВЫЕ ФОНЫ */
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -3; }
+        #dna-bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none; }
+        
+        .cosmic-vignette {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, transparent 10%, rgba(3, 3, 7, 0.8) 60%, #030307 100%);
+            z-index: -1; pointer-events: none;
+        }
+
+        /* НАВИГАЦИЯ */
+        header {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(3, 3, 7, 0.85); backdrop-filter: blur(30px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.02); z-index: 1000;
+        }
+        .nav-container {
+            max-width: 1200px; margin: 0 auto; padding: 30px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo { 
+            font-family: 'Cinzel', serif; 
+            font-size: 18px; 
+            font-weight: 700; 
+            letter-spacing: 6px; 
+            text-transform: uppercase; 
+            color: #fff;
+        }
+        .logo span { color: #d4af37; font-weight: 400; }
+        
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.35); text-decoration: none; font-size: 11px;
+            text-transform: uppercase; letter-spacing: 3px; margin-left: 40px; transition: 0.4s ease;
+        }
+        .nav-links a:hover { color: #d4af37; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .nav-container { justify-content: center; padding: 20px; }
+        }
+
+        /* СЕКЦИИ */
+        section { padding: 120px 20px 60px 20px; max-width: 1200px; margin: 0 auto; position: relative; }
+        
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(22px, 4vw, 32px); font-weight: 400; letter-spacing: 6px;
+            text-transform: uppercase; text-align: center; margin-bottom: 50px; color: #fff;
+        }
+        .section-title span { color: #d4af37; text-shadow: 0 0 30px rgba(212,175,55,0.15); }
+        .section-title .number-row { display: block; font-size: clamp(20px, 4vw, 26px); margin-top: 15px; letter-spacing: 10px; color: rgba(255,255,255,0.9); }
+
+        /* HERO ЭКРАН */
+        .hero-container { 
+            display: grid; 
+            grid-template-columns: 1.1fr 0.9fr; 
+            align-items: center; 
+            min-height: 70vh; 
+            gap: 50px; 
+        }
+        
+        .hero-text { text-align: left; }
+        
+        .hero-text h1 { 
+            font-family: 'Cinzel', serif;
+            font-size: clamp(26px, 4.5vw, 42px); 
+            font-weight: 400; 
+            letter-spacing: 3px; 
+            line-height: 1.35; 
+            margin-bottom: 30px; 
+            color: #fff; 
+            text-transform: uppercase;
+        }
+        .hero-text .subtitle { 
+            font-size: 10px; color: #d4af37; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 25px; 
+            font-weight: 500; display: inline-block; border-bottom: 1px solid rgba(212,175,55,0.15); padding-bottom: 8px;
+        }
+        .hero-text p { 
+            color: rgba(241, 245, 249, 0.55); 
+            font-size: 15px; 
+            margin-bottom: 45px; 
+            font-weight: 300; 
+            max-width: 540px; 
+            line-height: 1.8;
+        }
+
+        .canvas-visual-wrapper {
+            position: relative; width: 100%; height: 480px;
+            background: radial-gradient(circle at center, rgba(212,175,55,0.01) 0%, transparent 65%);
+            overflow: hidden;
+        }
+        #collider-canvas { width: 100%; height: 100%; }
+
+        @media (max-width: 1024px) {
+            .hero-container { grid-template-columns: 1fr; text-align: center; gap: 30px; }
+            .hero-text { text-align: center; display: flex; flex-direction: column; align-items: center; }
+            .hero-text p { text-align: center; margin: 0 auto 40px auto; }
+            .canvas-visual-wrapper { height: 350px; order: -1; }
+        }
+
+        /* АРХИТЕКТУРА */
+        .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 50px; }
+        @media (max-width: 900px) { .info-grid { grid-template-columns: 1fr; gap: 40px; } }
+        .info-node { border-left: 1px solid rgba(212, 175, 55, 0.2); padding-left: 30px; }
+        .info-node h4 { font-family: 'Cinzel', serif; font-size: 14px; color: #fff; letter-spacing: 3px; margin-bottom: 15px; text-transform: uppercase;}
+        .info-node p { font-size: 13.5px; color: rgba(241, 245, 249, 0.45); font-weight: 300; line-height: 1.8; }
+
+        /* ИНТЕРАКТИВНЫЙ КАЛЬКУЛЯТОР СОНАСТРОЙКИ */
+        .calc-intro {
+            text-align: center; max-width: 650px; margin: 0 auto 40px auto;
+        }
+        .calc-intro p {
+            font-size: 14px; color: rgba(241, 245, 249, 0.5); font-weight: 300; line-height: 1.7;
+        }
+        .calculator-box {
+            max-width: 750px; margin: 0 auto; padding: 60px 45px;
+            background: rgba(255, 255, 255, 0.005); border: 1px solid rgba(212, 175, 55, 0.06);
+            backdrop-filter: blur(25px); position: relative;
+        }
+        @media (max-width: 640px) { .calculator-box { padding: 40px 20px; } }
+        .calc-step { display: none; }
+        .calc-step.active { display: block; animation: fadeIn 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+        .calc-question {
+            font-family: 'Cinzel', serif; font-size: 16px; letter-spacing: 2px;
+            text-align: center; margin-bottom: 40px; color: #fff; text-transform: uppercase; line-height: 1.5;
+        }
+        .calc-options { display: flex; flex-direction: column; gap: 15px; }
+        .calc-option {
+            background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03);
+            padding: 20px 25px; text-align: left; color: rgba(241,245,249,0.65); font-size: 13.5px;
+            cursor: pointer; transition: all 0.3s ease; font-weight: 300; line-height: 1.5;
+        }
+        .calc-option:hover {
+            border-color: #d4af37; color: #fff; background: rgba(212,175,55,0.02);
+        }
+        .calc-progress {
+            text-align: center; font-size: 10px; color: rgba(212,175,55,0.35);
+            letter-spacing: 3px; margin-top: 35px; text-transform: uppercase;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* МАТРИЦА СЕТКА */
+        .matrix-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 20px; width: 100%; }
+        @media (max-width: 900px) { .matrix-grid { grid-template-columns: 1fr; gap: 20px; } }
+        
+        .tier-card {
+            background: rgba(255, 255, 255, 0.005); border: 1px solid rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px); padding: 60px 30px; text-align: center; 
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1); cursor: pointer; position: relative;
+        }
+        .tier-card:hover, .tier-card.active { 
+            border-color: #d4af37; background: rgba(212, 175, 55, 0.01); 
+            transform: translateY(-2px);
+            box-shadow: 0 0 40px rgba(212,175,55,0.05);
+        }
+        .tier-card.recommended-glow {
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.02);
+            box-shadow: 0 0 50px rgba(212,175,55,0.12);
+            transform: scale(1.02);
+        }
+        .tier-card h3 { font-family: 'Cinzel', serif; font-size: 18px; letter-spacing: 3px; margin-bottom: 20px; color: #fff; font-weight: 400; }
+        .tier-price { font-family: 'Cinzel', serif; font-size: 32px; color: #d4af37; margin-bottom: 20px; font-weight: 500; letter-spacing: 1px; }
+        .tier-card p { font-size: 13px; color: rgba(241, 245, 249, 0.4); font-weight: 300; line-height: 1.6; }
+        
+        .rec-badge {
+            font-size: 9px; color: #030307; background: #d4af37;
+            padding: 4px 12px; letter-spacing: 2px; text-transform: uppercase;
+            font-weight: 600; display: none; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            white-space: nowrap; box-shadow: 0 4px 15px rgba(212,175,55,0.2);
+        }
+
+        /* ФОРМА */
+        .order-box {
+            max-width: 700px; margin: 80px auto 0 auto; padding: 60px 50px;
+            background: rgba(3, 3, 7, 0.9); border: 1px solid rgba(212, 175, 55, 0.08); 
+            backdrop-filter: blur(25px);
+        }
+        @media (max-width: 640px) { .order-box { padding: 40px 20px; } }
+        .payment-methods { display: flex; gap: 15px; margin-bottom: 35px; justify-content: center; }
+        
+        .pay-btn {
+            padding: 14px 28px; border: 1px solid rgba(255, 255, 255, 0.04); color: rgba(255,255,255,0.35);
+            font-size: 10px; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; 
+            transition: all 0.3s ease; background: transparent;
+        }
+        .pay-btn.active { border-color: #d4af37; color: #d4af37; background: rgba(212, 175, 55, 0.02); }
+
+        .input-group { margin-bottom: 24px; }
+        input {
+            width: 100%; background: rgba(255,255,255,0.005); border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 18px; color: #fff; font-family: inherit; font-size: 13px; text-align: center; letter-spacing: 1px;
+            transition: border-color 0.3s;
+        }
+        input:focus { border-color: #d4af37; outline: none; }
+
+        .btn-confirm {
+            width: 100%; padding: 20px; background: #d4af37; color: #030307; border: none;
+            text-transform: uppercase; font-weight: 600; letter-spacing: 3px; cursor: pointer; transition: 0.4s ease; font-size: 11px;
+        }
+        .btn-confirm:hover { background: #fff; }
+
+        /* FAQ */
+        .faq-container { max-width: 750px; margin: 0 auto; }
+        .faq-item { border-bottom: 1px solid rgba(212, 175, 55, 0.04); padding: 25px 0; }
+        .faq-q { color: #fff; font-size: 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 300; letter-spacing: 0.5px; }
+        .faq-q::after { content: '↓'; color: #d4af37; font-size: 12px; }
+        .faq-item.open .faq-q { color: #d4af37; }
+        .faq-a { color: rgba(241, 245, 249, 0.45); font-size: 13.5px; line-height: 1.8; max-height: 0; overflow: hidden; transition: max-height 0.4s ease, margin-top 0.4s; }
+        .faq-item.open .faq-a { max-height: 250px; margin-top: 15px; }
+
+        /* HUD БАР */
+        .hud-bar {
+            position: fixed; bottom: 0; width: 100%; background: #030307; border-top: 1px solid rgba(212, 175, 55, 0.03); padding: 14px 45px;
+            display: flex; justify-content: space-between; font-size: 9px; color: rgba(255, 255, 255, 0.25); font-family: monospace; z-index: 1000; letter-spacing: 1px;
+        }
+        @media (max-width: 768px) { .hud-bar { display: none; } }
+    </style>
+</head>
+<body>
+
+    <!-- ЭЛЕМЕНТЫ КУРСОВА -->
+    <div class="custom-cursor" id="cursor"></div>
+    <div class="custom-cursor-follower" id="cursor-follower"></div>
+
+    <canvas id="bg-canvas"></canvas>
+    <canvas id="dna-bg-canvas"></canvas>
+    <div class="cosmic-vignette"></div>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo">MINERAL <span>KOVALEVA</span></div>
+            <nav class="nav-links">
+                <a href="#hero">Философия</a>
+                <a href="#architecture">Гармоники</a>
+                <a href="#alignment">Сонастройка</a>
+                <a href="#matrix">Матрица</a>
+                <a href="#faq">Конфиденциальность</a>
+            </nav>
+        </div>
+    </header>
+
+    <section id="hero">
+        <div class="hero-container">
+            <div class="hero-text">
+                <div class="subtitle">Высокочастотные Природные Гармоники</div>
+                <h1>Архитектура<br>Живого Резонанса</h1>
+                <p>Мы проецируем безупречные пространственные структуры, настраивая внутренние биологические матрицы на частоты эталонной природы. Интуитивный переход от хаоса внешнего мира к абсолютной геометрии покоя. Создано для тех, кто управляет реальностью на пике ментальной чистоты.</p>
+                <button class="pay-btn active hover-target" style="padding: 18px 35px" onclick="document.getElementById('alignment').scrollIntoView()">Инициировать Сонастройку</button>
+            </div>
+            <div class="canvas-visual-wrapper">
+                <canvas id="collider-canvas"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture">
+        <h2 class="section-title">Природные <span>Контуры</span></h2>
+        <div class="info-grid">
+            <div class="info-node">
+                <h4>I / Изоморфная Структура</h4>
+                <p>Благородное восстановление жидкокристаллической среды организма. Настройка информационных потоков внутриклеточных систем на фундаментальные природные изоморфы геометрического баланса.</p>
+            </div>
+            <div class="info-node">
+                <h4>II / Фильтрация Шума</h4>
+                <p>Тонкая синхронизация волновых излучений. Надежная защита персонального энергетического периметра от деструктивного влияния техногенного смога и хаотичных внешних полей.</p>
+            </div>
+            <div class="info-node">
+                <h4>III / Природный Код [ Φ ]</h4>
+                <p>Интеграция вечных пропорций Золотого Сечения в биологические ритмы. Мягкая стабилизация нейронных пиков, глубокая регенерация и защита от системного истощения.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- СЕКЦИЯ КАЛЬКУЛЯТОРА -->
+    <section id="alignment">
+        <h2 class="section-title">Вектор <span>Сонастройки</span></h2>
+        
+        <div class="calc-intro">
+            <p>Пройдите контур экспресс-калибровки вашего текущего состояния. Ответьте на три системных вопроса, чтобы определить оптимальный уровень интеграции природной матрицы под ваши задачи.</p>
+        </div>
+
+        <div class="calculator-box">
+            <!-- Шаг 1: Внутреннее состояние -->
+            <div class="calc-step active" id="step-1">
+                <div class="calc-question">1. Текущий приоритет внутренней емкости и психоэмоционального поля:</div>
+                <div class="calc-options">
+                    <div class="calc-option hover-target" onclick="nextStep(1, 1)">Глубокая стабилизация ресурса, устранение накопленного техногенного шума и восстановление баланса</div>
+                    <div class="calc-option hover-target" onclick="nextStep(1, 2)">Расширение когнитивных возможностей для преодоления критических интеллектуальных нагрузок</div>
+                    <div class="calc-option hover-target" onclick="nextStep(1, 3)">Абсолютная синхронизация ментального поля для масштабной трансформации внешней реальности</div>
+                </div>
+                <div class="calc-progress">Контур 1 из 3</div>
+            </div>
+
+            <!-- Шаг 2: Масштаб ответственности (Материальное состояние) -->
+            <div class="calc-step" id="step-2">
+                <div class="calc-question">2. Масштаб контролируемого вами внешнего и материального контура:</div>
+                <div class="calc-options">
+                    <div class="calc-option hover-target" onclick="nextStep(2, 1)">Личная автономия, суверенное развитие и безупречное управление персональными границами</div>
+                    <div class="calc-option hover-target" onclick="nextStep(2, 2)">Масштабные системные структуры, бизнес-активы высокой ценности и стратегическое руководство</div>
+                    <div class="calc-option hover-target" onclick="nextStep(2, 3)">Глобальные экосистемы, масштабные финансовые потоки и фундаментальное влияние на социум</div>
+                </div>
+                <div class="calc-progress">Контур 2 из 3</div>
+            </div>
+
+            <!-- Шаг 3: Взаимодействие с материей -->
+            <div class="calc-step" id="step-3">
+                <div class="calc-question">3. Вектор интеграции вашего персонального потенциала в реальность:</div>
+                <div class="calc-options">
+                    <div class="calc-option hover-target" onclick="finishCalc(1)">Мягкая адаптация, защита биологических систем от агрессивной внешней среды</div>
+                    <div class="calc-option hover-target" onclick="finishCalc(2)">Активная экспансия, доминирование в профессиональном поле и расширение влияния</div>
+                    <div class="calc-option hover-target" onclick="finishCalc(3)">Создание новых парадигм, управление первоосновами и смыслами на высшем уровне власти</div>
+                </div>
+                <div class="calc-progress">Контур 3 из 3</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="matrix">
+        <h2 class="section-title">Матрица Симметрии <span class="number-row">[ Φ ] — Код Живой Материи</span></h2>
+        <div class="matrix-grid">
+            <div class="tier-card hover-target" id="card-Harmonic" onclick="selectTier(this, 'Harmonic')">
+                <div class="rec-badge" id="badge-Harmonic">Ваша резонансная модель</div>
+                <h3>[ Φ ] Harmony</h3>
+                <div class="tier-price">€377</div>
+                <p>Первичная сонастройка с природным кодом и базовая стабилизация систем.</p>
+            </div>
+            <div class="tier-card hover-target" id="card-Symmetry" onclick="selectTier(this, 'Symmetry')">
+                <div class="rec-badge" id="badge-Symmetry">Ваша резонансная модель</div>
+                <h3>[ Φ² ] Symmetry</h3>
+                <div class="tier-price">€1,597</div>
+                <p>Глубокий резонанс структуры. Создано для экстремальных волевых и когнитивных нагрузок.</p>
+            </div>
+            <div class="tier-card hover-target" id="card-Absolute" onclick="selectTier(this, 'Absolute')">
+                <div class="rec-badge" id="badge-Absolute">Ваша резонансная модель</div>
+                <h3>[ Φ³ ] Absolute</h3>
+                <div class="tier-price">€6,765</div>
+                <p>Высшая ступень интеграции. Развертывание персонального контура абсолютной геометрии.</p>
+            </div>
+        </div>
+
+        <div class="order-box">
+            <h3 style="font-family: 'Cinzel', serif; text-align: center; margin-bottom: 35px; font-weight: 400; letter-spacing: 4px; color: #fff;">ПРОТОКОЛ ПРЕМИАЛЬНОГО ДОСТУПА</h3>
+            
+            <div class="payment-methods">
+                <button class="pay-btn active hover-target" onclick="selectPay(this, 'USDT (TRC20)')">USDT (TRC20)</button>
+                <button class="pay-btn hover-target" onclick="selectPay(this, 'Bank Wire (EUR)')">Bank Wire</button>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="name" placeholder="ИМЯ ДЕРЖАТЕЛЬ / СИСТЕМНЫЙ СТАТУС">
+            </div>
+            <div class="input-group">
+                <input type="text" id="contact" placeholder="ЗАКРЫТЫЙ КАНАЛ СВЯЗИ (TELEGRAM / EMAIL)">
+            </div>
+            <div class="input-group">
+                <input type="text" id="address" placeholder="НАПРАВЛЕНИЕ ДОСТАВКИ (Город, Страна)">
+            </div>
+            <div class="input-group" style="border: 1px solid rgba(212, 175, 55, 0.15); padding: 20px; color: #d4af37; background: rgba(212,175,55,0.005); text-align: center;">
+                <p style="font-size: 10px; margin-bottom: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(212,175,55,0.5);">ДЕПОЗИТНЫЙ УЗЕЛ USDT (TRC20):</p>
+                <code style="word-break: break-all; font-family: monospace; font-size: 13px; color: #fff; letter-spacing: 0px;">TKvQLrvGGdmeutgXsd4HSVjCc8V8dfa2Xe</code>
+            </div>
+            
+            <button class="btn-confirm hover-target" style="margin-top: 25px;" onclick="executeOrder()">Подтвердить Выделение Ресурса</button>
+            <p id="order-status" style="text-align: center; margin-top: 20px; font-size: 11px; color: #d4af37; display: none; font-family: monospace;">Соединение со шлюзом...</p>
+        </div>
+    </section>
+
+    <section id="faq">
+        <h2 class="section-title">Конфиденциальность и <span>Этичность</span></h2>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-q hover-target">Прямая связь с Архивом</div>
+                <div class="faq-a">Email: KovalevAlchemica@proton.me<br>Telegram: @planetary_alchemy</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q hover-target">Форма продукта, сертификация и стандарты биодоступности</div>
+                <div class="faq-a">Эссенция MINERAL KOVALEVA выпускается в виде высококонцентрированного, полностью биосовместимого твердого структурированного кристалла. Продукт эксклюзивно разработан, произведен и верифицирован научно-исследовательским центром International Institute for the Science of Self-Organizing Complex Systems, прошел строгую международную сертификацию и является абсолютно чистым органическим соединением (100% BIO). На создание и прецизионную калибровку структуры каждого отдельного кристалла уходит до 10 лет фундаментальных лабораторных исследований, что делает его редчайшим достижением в области квантовой биологии.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q hover-target">Протокол Интеграции (Правила приема)</div>
+                <div class="faq-a">Внутренняя биогеометрия настраивается посредством утреннего ритуала. Каждое утро принимайте одну кристаллическую единицу вовнутрь, проглатывая и запивая бокалом чистой структурированной воды. Кристаллическая структура активируется непосредственно в организме, запуская процесс высокочастотного выравнивания систем и защиты ментального контура.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q hover-target">В чем заключается природа волнового кода [ Φ ]?</div>
+                <div class="faq-a">Мы опираемся на законы сакральной пропорции Золотого Сечения, которые упорядочивают материю во Вселенной. Технология перевода внешнего энергетического шума в чистую биологическую структуру является интеллектуальной собственностью научно-исследовательской структуры International Institute for the Science of Self-Organizing Complex Systems.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q hover-target">Логистика высоких стандартов</div>
+                <div class="faq-a">Каждое отправление доставляется курьерской службой DHL Express лично в руки. Полная анонимность и бережное отслеживание по закрытым трек-номерам.</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="hud-bar">
+        <div>МАТРИЦА: <span style="color: #00ffcc;">СТАБИЛЬНА [ Φ ]</span></div>
+        <div>УЗЕЛ СВЯЗИ: @planetary_alchemy</div>
+        <div id="hud-clock">00:00:00</div>
+    </div>
+
+    <script>
+        const TG_BOT_TOKEN = "8827394019:AAF7At3TSCy4ZZQ5fTy70M1_p-rvom6Vjas";
+        const TG_CHAT_ID = "5644841397";
+
+        // ЛОГИКА ЭЛИТНОГО КУРСОВА
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        let cx = 0, cy = 0, fx = 0, fy = 0;
+        window.addEventListener('mousemove', (e) => { cx = e.clientX; cy = e.clientY; cursor.style.left = cx + 'px'; cursor.style.top = cy + 'px'; });
+        function animateFollower() { fx += (cx - fx) * 0.12; fy += (cy - fy) * 0.12; follower.style.left = fx + 'px'; follower.style.top = fy + 'px'; requestAnimationFrame(animateFollower); }
+        animateFollower();
+        document.querySelectorAll('.hover-target').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hovered-state'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hovered-state'));
+        });
+
+        // ФОНОВЫЕ ЭФФЕКТЫ
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let w, h; let particles = [];
+        function resizeBg() { w = bgCanvas.width = window.innerWidth; h = bgCanvas.height = window.innerHeight; initParticles(); }
+        class Particle {
+            constructor() {
+                this.x = Math.random() * w; this.y = Math.random() * h;
+                this.vx = (Math.random() - 0.5) * 0.08; this.vy = (Math.random() - 0.5) * 0.08;
+                this.radius = Math.random() * 1 + 0.6;
+            }
+            update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > w) this.vx *= -1; if (this.y < 0 || this.y > h) this.vy *= -1; }
+            draw() { bgCtx.fillStyle = 'rgba(212, 175, 55, 0.06)'; bgCtx.beginPath(); bgCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); bgCtx.fill(); }
+        }
+        function initParticles() { particles = []; for (let i = 0; i < 20; i++) particles.push(new Particle()); }
+        window.addEventListener('resize', resizeBg); resizeBg();
+        function drawBgLines() { bgCtx.fillStyle = '#030307'; bgCtx.fillRect(0, 0, w, h); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(drawBgLines); }
+        drawBgLines();
+
+        const dnaBgCanvas = document.getElementById('dna-bg-canvas');
+        const dnaBgCtx = dnaBgCanvas.getContext('2d');
+        let dW, dH;
+        function resizeDnaBg() { dW = dnaBgCanvas.width = window.innerWidth; dH = dnaBgCanvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeDnaBg); resizeDnaBg();
+
+        let dnaRotation = 0;
+        function drawBackgroundDna() {
+            dnaBgCtx.clearRect(0, 0, dW, dH);
+            let currentScroll = window.scrollY;
+            if (currentScroll < 300) { dnaRotation += 0.002; requestAnimationFrame(drawBackgroundDna); return; }
+            let centerX = dW > 1024 ? dW * 0.88 : dW * 0.5;
+            let nodes = Math.floor(dH / 28);
+            for (let i = 0; i < nodes; i++) {
+                let y = (i * dH / nodes) + 15;
+                let currentAngle = dnaRotation + (i * 0.15);
+                let widthOffset = dW > 768 ? 130 : 60;
+                let x1 = centerX + Math.sin(currentAngle) * widthOffset;
+                let x2 = centerX - Math.sin(currentAngle) * widthOffset;
+                let z = Math.cos(currentAngle);
+                let alpha = (z + 1) / 2 * 0.3 + 0.05;
+
+                dnaBgCtx.strokeStyle = `rgba(212, 175, 55, ${alpha * 0.12})`; dnaBgCtx.lineWidth = 1;
+                dnaBgCtx.beginPath(); dnaBgCtx.moveTo(x1, y); dnaBgCtx.lineTo(x2, y); dnaBgCtx.stroke();
+                dnaBgCtx.fillStyle = `rgba(212, 175, 55, ${alpha * 0.5})`;
+                dnaBgCtx.beginPath(); dnaBgCtx.arc(x1, y, 2.5, 0, Math.PI * 2); dnaBgCtx.fill();
+                dnaBgCtx.fillStyle = `rgba(241, 245, 249, ${alpha * 0.3})`;
+                dnaBgCtx.beginPath(); dnaBgCtx.arc(x2, y, 2, 0, Math.PI * 2); dnaBgCtx.fill();
+            }
+            dnaRotation += 0.002; requestAnimationFrame(drawBackgroundDna);
+        }
+        drawBackgroundDna();
+
+        const colliderCanvas = document.getElementById('collider-canvas');
+        const colCtx = colliderCanvas.getContext('2d');
+        let cW, cH;
+        function resizeCollider() { cW = colliderCanvas.width = colliderCanvas.offsetWidth; cH = colliderCanvas.height = colliderCanvas.offsetHeight; }
+        window.addEventListener('resize', resizeCollider); resizeCollider();
+
+        let rotX = 0, rotY = 0; let mouseX = 0, mouseY = 0;
+        colliderCanvas.addEventListener('mousemove', (e) => {
+            const rect = colliderCanvas.getBoundingClientRect();
+            mouseX = ((e.clientX - rect.left) / cW - 0.5) * 0.6; mouseY = ((e.clientY - rect.top) / cH - 0.5) * -0.6;
+        });
+
+        const t = (1.0 + Math.sqrt(5.0)) / 2.0;
+        const icosaVertices = [
+            {x: -1, y:  t, z:  0}, {x:  1, y:  t, z:  0}, {x: -1, y: -t, z:  0}, {x:  1, y: -t, z:  0},
+            {x:  0, y: -1, z:  t}, {x:  0, y:  1, z:  t}, {x:  0, y: -1, z: -t}, {x:  0, y:  1, z: -t},
+            {x:  t, y:  0, z: -1}, {x:  t, y:  0, z:  1}, {x: -t, y:  0, z: -1}, {x: -t, y:  0, z:  1}
+        ];
+        const icosaFaces = [
+            [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+            [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+        ];
+        function project3D(v, size) {
+            let currX = rotX + mouseY; let currY = rotY + mouseX;
+            let y1 = v.y * Math.cos(currX) - v.z * Math.sin(currX); let z1 = v.y * Math.sin(currX) + v.z * Math.cos(currX);
+            let x2 = v.x * Math.cos(currY) + z1 * Math.sin(currY); let z2 = -v.x * Math.sin(currY) + z1 * Math.cos(currY);
+            return { x: cW / 2 + x2 * size, y: cH / 2 + y1 * size, z: z2 };
+        }
+        function drawCollider() {
+            colCtx.clearRect(0, 0, cW, cH); rotX += 0.002; rotY += 0.003;
+            let scale = dW > 768 ? 130 : 105; let projected = icosaVertices.map(v => project3D(v, scale));
+            icosaFaces.forEach(face => {
+                colCtx.beginPath(); colCtx.moveTo(projected[face[0]].x, projected[face[0]].y);
+                colCtx.lineTo(projected[face[1]].x, projected[face[1]].y); colCtx.lineTo(projected[face[2]].x, projected[face[2]].y);
+                colCtx.closePath(); colCtx.fillStyle = 'rgba(212, 175, 55, 0.01)'; colCtx.fill();
+                colCtx.strokeStyle = 'rgba(212, 175, 55, 0.25)'; colCtx.lineWidth = 1; colCtx.stroke();
+            });
+            projected.forEach(p => {
+                colCtx.fillStyle = '#fff'; colCtx.shadowBlur = 6; colCtx.shadowColor = '#fff';
+                colCtx.beginPath(); colCtx.arc(p.x, p.y, 2, 0, Math.PI * 2); colCtx.fill(); colCtx.shadowBlur = 0;
+            });
+            colCtx.fillStyle = '#fff'; colCtx.beginPath(); colCtx.arc(cW / 2, cH / 2, 2.5, 0, Math.PI * 2); colCtx.fill();
+            requestAnimationFrame(drawCollider);
+        }
+        drawCollider();
+
+        // ЛОГИКА КАЛЬКУЛЯТОРА СОНАСТРОЙКИ
+        let calcScores = 0;
+        function nextStep(currentStep, scoreValue) {
+            calcScores += scoreValue;
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById(`step-${currentStep + 1}`).classList.add('active');
+        }
+
+        function finishCalc(scoreValue) {
+            calcScores += scoreValue;
+            document.getElementById('step-3').classList.remove('active');
+            
+            let recommended = 'Harmonic';
+            if (calcScores >= 5 && calcScores <= 7) recommended = 'Symmetry';
+            if (calcScores >= 8) recommended = 'Absolute';
+
+            document.querySelectorAll('.tier-card').forEach(c => { c.classList.remove('recommended-glow', 'active'); c.style.opacity = "0.35"; });
+            document.querySelectorAll('.rec-badge').forEach(b => b.style.display = "none");
+
+            const targetCard = document.getElementById(`card-${recommended}`);
+            const targetBadge = document.getElementById(`badge-${recommended}`);
+            
+            targetCard.classList.add('recommended-glow', 'active'); targetCard.style.opacity = "1"; targetBadge.style.display = "inline-block";
+            selectedTier = recommended;
+
+            setTimeout(() => { document.getElementById('matrix').scrollIntoView(); }, 200);
+        }
+
+        let selectedTier = ""; let selectedMethod = "USDT (TRC20)";
+        function selectTier(el, name) { 
+            document.querySelectorAll('.tier-card').forEach(c => { c.classList.remove('active', 'recommended-glow'); c.style.opacity = "1"; }); 
+            document.querySelectorAll('.rec-badge').forEach(b => b.style.display = "none");
+            el.classList.add('active'); selectedTier = name; 
+        }
+        function selectPay(el, method) { document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); selectedMethod = method; }
+
+        function executeOrder() {
+            if(!selectedTier) return alert("Пожалуйста, пройдите контур сонастройки или выберите конфигурацию Матрицы.");
+            const name = document.getElementById('name').value; const contact = document.getElementById('contact').value; const address = document.getElementById('address').value;
+            if(!name || !contact) return alert("Пожалуйста, заполните верификационные данные.");
+
+            const statusText = document.getElementById('order-status');
+            statusText.style.display = "block"; statusText.innerText = "🔒 ИНИЦИАЛИЗАЦИЯ ЗАКРЫТОГО КАНАЛА...";
+            
+            const msg = `💎 НОВЫЙ ПРОТОКОЛ ДОСТУПА [MINERAL KOVALEVA]\n\n[Конфигурация]: ${selectedTier}\n[Узел оплаты]: ${selectedMethod}\n[Держатель]: ${name}\n[Связь]: ${contact}\n[Направление]: ${address}`;
+            fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT_ID, text: msg })
+            })
+            .then(response => {
+                if (response.ok) { statusText.innerText = "✔ СИСТЕМНЫЙ ЗАПРОС УСПЕШНО НАПРАВЛЕН В АРХИВ."; }
+                else { statusText.innerText = "✖ ЗАПРОС ОТКЛОНЕН ШЛЮЗОМ. ПОВТОРИТЕ."; }
+            })
+            .catch(() => { statusText.innerText = "✖ ОБРЫВ СВЯЗИ С СЕРВЕРОМ."; });
+        }
+
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.querySelector('.faq-q').addEventListener('click', () => {
+                const isOpen = item.classList.contains('open');
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+                if(!isOpen) item.classList.add('open');
+            });
+        });
+
+        setInterval(() => { document.getElementById('hud-clock').innerText = new Date().toTimeString().split(' ')[0]; }, 1000);
+    </script>
+</body>
+</html>
